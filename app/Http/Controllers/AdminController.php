@@ -31,4 +31,34 @@ class AdminController extends Controller
 
         return view('admin.dashboard', compact('stats'));
     }
+
+    public function profile()
+    {
+        $admin = \Illuminate\Support\Facades\Auth::user();
+        return view('admin.profile', compact('admin'));
+    }
+
+    public function updateProfile(Request $request)
+    {
+        $admin = \Illuminate\Support\Facades\Auth::user();
+
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users,email,' . $admin->id,
+            'password' => 'nullable|string|min:8|confirmed',
+        ]);
+
+        $data = [
+            'name' => $request->name,
+            'email' => $request->email,
+        ];
+
+        if ($request->filled('password')) {
+            $data['password'] = \Illuminate\Support\Facades\Hash::make($request->password);
+        }
+
+        $admin->update($data);
+
+        return redirect()->back()->with('success', 'Profile updated successfully.');
+    }
 }

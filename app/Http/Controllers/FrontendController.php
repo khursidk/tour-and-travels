@@ -82,8 +82,9 @@ class FrontendController extends Controller
         
         $pickup = \Carbon\Carbon::parse($validated['pickup_date']);
         $dropoff = \Carbon\Carbon::parse($validated['dropoff_date']);
-        $totalDays = $pickup->diffInDays($dropoff);
-        if ($totalDays == 0) $totalDays = 1;
+        
+        // Calculate inclusive days (e.g., 10th to 12th = 3 days)
+        $totalDays = $pickup->diffInDays($dropoff) + 1;
 
         $validated['total_days'] = $totalDays;
         $validated['price_per_day'] = $car->price_per_day;
@@ -91,7 +92,15 @@ class FrontendController extends Controller
 
         \App\Models\CarBooking::create($validated);
 
-        return redirect()->back()->with('success', 'Your car booking request has been received. Our team will verify availability and contact you shortly.');
+        $totalFormatted = number_format($validated['total_amount'], 0);
+        $startDate = $pickup->format('M d, Y');
+        $endDate = $dropoff->format('M d, Y');
+        
+        $successMessage = "Your booking for {$car->car_name} has been received! \n" .
+                         "Summary: ₹{$totalFormatted} for {$totalDays} days ({$startDate} to {$endDate}). \n" .
+                         "Our team will contact you shortly to confirm.";
+
+        return redirect()->back()->with('success', $successMessage);
     }
 
     public function contact()

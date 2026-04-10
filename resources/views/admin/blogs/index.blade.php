@@ -53,6 +53,9 @@
                         </td>
                         <td class="text-end pe-4">
                             <div class="d-flex justify-content-end gap-2">
+                                <a href="{{ route('admin.blogs.show', $blog->id) }}" class="btn btn-sm btn-outline-info" title="View Details">
+                                    <span class="material-symbols-outlined" style="font-size: 1.1rem; vertical-align: middle;">visibility</span>
+                                </a>
                                 <a href="{{ route('admin.blogs.edit', $blog->id) }}" class="btn btn-sm btn-outline-primary" title="Edit">
                                     <span class="material-symbols-outlined" style="font-size: 1.1rem; vertical-align: middle;">edit</span>
                                 </a>

@@ -89,9 +89,10 @@
 
             <h4 class="h5 fw-bold mb-4">Request Booking</h4>
             
-            <form action="{{ route('car-rental.book.submit') }}" method="POST">
+            <form action="{{ route('car-rental.book.submit') }}" method="POST" id="bookingForm">
               @csrf
               <input type="hidden" name="car_id" value="{{ $car->id }}">
+              <input type="hidden" id="price_per_day" value="{{ $car->price_per_day }}">
               
               <div class="mb-3">
                 <label class="form-label fw-bold small text-muted">Full Name</label>
@@ -117,6 +118,22 @@
                   <div class="col-md-6 mb-3">
                     <label class="form-label fw-bold small text-muted">Drop-off Date</label>
                     <input type="date" class="form-control" name="dropoff_date" id="dropoff_date" required min="{{ date('Y-m-d') }}">
+                  </div>
+              </div>
+
+              <div id="bookingSummary" class="p-3 bg-light rounded-3 mb-4 border d-none">
+                  <div class="d-flex justify-content-between mb-2">
+                      <span class="text-muted">Total Days:</span>
+                      <span id="summaryDays" class="fw-bold">0</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-2">
+                      <span class="text-muted">Price per Day:</span>
+                      <span class="fw-bold">₹{{ number_format($car->price_per_day, 0) }}</span>
+                  </div>
+                  <hr class="my-2">
+                  <div class="d-flex justify-content-between">
+                      <span class="fw-bold">Total Amount:</span>
+                      <span id="summaryTotal" class="fw-bold text-primary fs-5">₹0</span>
                   </div>
               </div>
 
@@ -155,17 +172,55 @@
 @section('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        const pickupDate = document.getElementById('pickup_date');
-        const dropoffDate = document.getElementById('dropoff_date');
+        const pickupDateInput = document.getElementById('pickup_date');
+        const dropoffDateInput = document.getElementById('dropoff_date');
+        const pricePerDay = parseFloat(document.getElementById('price_per_day').value);
+        const bookingSummary = document.getElementById('bookingSummary');
+        const summaryDays = document.getElementById('summaryDays');
+        const summaryTotal = document.getElementById('summaryTotal');
 
-        pickupDate.addEventListener('change', function() {
+        function calculateBooking() {
+            const pickupValue = pickupDateInput.value;
+            const dropoffValue = dropoffDateInput.value;
+
+            if (pickupValue && dropoffValue) {
+                const pickupDate = new Date(pickupValue);
+                const dropoffDate = new Date(dropoffValue);
+
+                // Set time to midnight for accurate day comparison
+                pickupDate.setHours(0, 0, 0, 0);
+                dropoffDate.setHours(0, 0, 0, 0);
+
+                if (dropoffDate >= pickupDate) {
+                    // Calculate inclusive days: (diff / ms_in_day) + 1
+                    const diffTime = Math.abs(dropoffDate - pickupDate);
+                    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
+                    
+                    const totalAmount = diffDays * pricePerDay;
+
+                    summaryDays.textContent = diffDays + (diffDays === 1 ? ' Day' : ' Days');
+                    summaryTotal.textContent = '₹' + totalAmount.toLocaleString('en-IN');
+                    
+                    bookingSummary.classList.remove('d-none');
+                } else {
+                    bookingSummary.classList.add('d-none');
+                }
+            } else {
+                bookingSummary.classList.add('d-none');
+            }
+        }
+
+        pickupDateInput.addEventListener('change', function() {
             if (this.value) {
-                dropoffDate.min = this.value;
-                if(dropoffDate.value && dropoffDate.value < this.value) {
-                    dropoffDate.value = this.value;
+                dropoffDateInput.min = this.value;
+                if(dropoffDateInput.value && dropoffDateInput.value < this.value) {
+                    dropoffDateInput.value = this.value;
                 }
             }
+            calculateBooking();
         });
+
+        dropoffDateInput.addEventListener('change', calculateBooking);
     });
 </script>
 @endsection

@@ -323,6 +323,16 @@
           <li class="nav-item"><a class="nav-link {{ request()->is('blog') || request()->is('blog/*') ? 'active' : '' }}" href="{{ url('/blog') }}">Blog</a></li>
           <li class="nav-item"><a class="nav-link {{ request()->is('car-rental') ? 'active' : '' }}" href="{{ url('/car-rental') }}">Car Rental</a></li>
           <li class="nav-item"><a class="nav-link {{ request()->is('contact') ? 'active' : '' }}" href="{{ url('/contact') }}">Contact</a></li>
+          <li class="nav-item">
+            @auth
+              <a class="nav-link" href="{{ route('admin.dashboard') }}">Dashboard</a>
+            @else
+              <a class="nav-link" href="{{ route('admin.login') }}" title="Admin Login">
+                <span class="material-symbols-outlined nav-icon" style="font-size: 1.1rem; vertical-align: middle; margin-right: 4px;">admin_panel_settings</span>
+                Login
+              </a>
+            @endauth
+          </li>
         </ul>
       </div>
       <a href="{{ url('/booking') }}" class="btn btn-cta-primary d-none d-lg-inline-block">Plan Your Journey</a>

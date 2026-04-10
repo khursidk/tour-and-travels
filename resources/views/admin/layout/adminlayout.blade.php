@@ -172,6 +172,38 @@
             flex: 1;
             padding: 2rem;
         }
+
+        /* ----- RESPONSIVE ----- */
+        .sidebar-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-main);
+            padding: 0;
+            cursor: pointer;
+        }
+
+        @media (max-width: 991.98px) {
+            .admin-sidebar {
+                left: calc(-1 * var(--sidebar-width));
+                box-shadow: 10px 0 30px rgba(0,0,0,0.1);
+            }
+            .admin-sidebar.show {
+                left: 0;
+            }
+            .admin-wrapper {
+                margin-left: 0;
+            }
+            .sidebar-toggle {
+                display: block;
+            }
+            .admin-topbar {
+                padding: 0 1rem;
+            }
+            .admin-content {
+                padding: 1.5rem 1rem;
+            }
+        }
     </style>
 </head>
 <body>
@@ -247,14 +279,15 @@
         
         <!-- Topbar -->
         <header class="admin-topbar">
-            <div>
+            <div class="d-flex align-items-center gap-3">
+                <button class="sidebar-toggle" id="sidebarToggle">
+                    <span class="material-symbols-outlined">menu</span>
+                </button>
                 <h5 class="mb-0 fw-bold">@yield('header_title', 'Dashboard')</h5>
             </div>
             
             <div class="d-flex align-items-center gap-3">
-                <button class="btn btn-sm btn-light rounded-circle" style="width: 36px; height: 36px;">
-                    <span class="material-symbols-outlined mt-1" style="font-size: 1.1rem; color: #4b5563;">notifications</span>
-                </button>
+                 
                 
                 <div class="dropdown profile-dropdown">
                     <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown">
@@ -264,7 +297,7 @@
                         <span class="d-none d-md-block">{{ Auth::user()->name }}</span>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2">
-                        <li><a class="dropdown-item py-2" href="#"><span class="material-symbols-outlined align-middle me-2" style="font-size:1.1rem">person</span>Profile</a></li>
+                        <li><a class="dropdown-item py-2" href="{{ route('admin.profile') }}"><span class="material-symbols-outlined align-middle me-2" style="font-size:1.1rem">person</span>Profile</a></li>
                         <li><hr class="dropdown-divider"></li>
                         <li>
                             <form action="{{ route('admin.logout') }}" method="POST">
@@ -287,6 +320,28 @@
     <!-- Scripts -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const adminSidebar = document.querySelector('.admin-sidebar');
+            
+            if (sidebarToggle && adminSidebar) {
+                sidebarToggle.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    adminSidebar.classList.toggle('show');
+                });
+
+                // Close sidebar when clicking outside on mobile
+                document.addEventListener('click', function(e) {
+                    if (window.innerWidth < 992 && adminSidebar.classList.contains('show')) {
+                        if (!adminSidebar.contains(e.target) && !sidebarToggle.contains(e.target)) {
+                            adminSidebar.classList.remove('show');
+                        }
+                    }
+                });
+            }
+        });
+    </script>
     @yield('scripts')
 </body>
 </html>

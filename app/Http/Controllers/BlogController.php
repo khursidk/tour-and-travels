@@ -49,6 +49,11 @@ class BlogController extends Controller
         return redirect()->route('admin.blogs.index')->with('success', 'Blog successfully created!');
     }
 
+    public function show(Blog $blog)
+    {
+        return view('admin.blogs.show', compact('blog'));
+    }
+
     public function edit(Blog $blog)
     {
         return view('admin.blogs.edit', compact('blog'));

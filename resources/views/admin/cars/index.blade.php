@@ -58,6 +58,9 @@
                             @endif
                         </td>
                         <td class="text-end pe-4">
+                            <a href="{{ route('admin.cars.show', $car->id) }}" class="btn btn-sm btn-light border" title="View Details">
+                                <span class="material-symbols-outlined pb-1" style="font-size: 1.1rem; color: #1a73e8;">visibility</span>
+                            </a>
                             <a href="{{ route('admin.cars.edit', $car->id) }}" class="btn btn-sm btn-light border" title="Edit">
                                 <span class="material-symbols-outlined pb-1" style="font-size: 1.1rem; color: #666;">edit</span>
                             </a>
